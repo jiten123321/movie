@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Movie Night? 🎬</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +22,7 @@
     --gold:#e7c478;
   }
   *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   html,body{height:100%}
   body{
     font-family:'Spectral', serif;
@@ -30,9 +31,11 @@
       radial-gradient(circle at 50% -10%, rgba(243,181,74,.22) 0%, transparent 45%),
       radial-gradient(circle at 50% 120%, rgba(192,57,47,.18) 0%, transparent 50%),
       linear-gradient(160deg, var(--bg2), var(--bg));
+    background-attachment:fixed;
     min-height:100dvh;
     display:flex;align-items:center;justify-content:center;
-    padding:24px;position:relative;overflow-x:hidden;
+    padding:calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+    position:relative;overflow-x:hidden;overscroll-behavior-y:contain;
   }
   /* projector light beam */
   body::before{
@@ -49,7 +52,7 @@
     background-size:3px 3px;
   }
 
-  .stage{position:relative;z-index:3;width:100%;max-width:540px}
+  .stage{position:relative;z-index:3;width:100%;max-width:540px;margin:auto}
 
   /* ---------- card ---------- */
   .card{
@@ -149,8 +152,11 @@
     margin-top:24px;font-family:'Bebas Neue',sans-serif;letter-spacing:.1em;font-size:15px;
     color:var(--soft);background:none;border:none;cursor:pointer;text-decoration:underline;
     text-underline-offset:4px;opacity:.85;
+    padding:10px 16px;min-height:44px;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   }
   .replay:hover{opacity:1;color:var(--amber)}
+  .replay:active{opacity:1;color:var(--amber)}
 
   .reveal-in{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
   .d1{animation-delay:.05s}.d2{animation-delay:.2s}.d3{animation-delay:.36s}.d4{animation-delay:.52s}
@@ -181,6 +187,14 @@
     .card{padding:30px 16px 28px}
     .reel{font-size:50px}
     .grid{grid-template-columns:1fr}
+  }
+  /* short / landscape phones: don't vertically center, let it scroll from the top */
+  @media (max-height:560px){
+    body{align-items:flex-start}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;animation-iteration-count:1 !important}
+    .drop{display:none}
   }
 </style>
 </head>
@@ -236,9 +250,11 @@
     if(e) e.preventDefault();
     dodges++;
     noBtn.classList.add('flee');
-    const pad=12, w=noBtn.offsetWidth, h=noBtn.offsetHeight;
-    const maxX=Math.max(pad, window.innerWidth - w - pad);
-    const maxY=Math.max(pad, window.innerHeight - h - pad);
+    const vw=(window.visualViewport&&window.visualViewport.width)||window.innerWidth;
+    const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+    const pad=16, w=noBtn.offsetWidth, h=noBtn.offsetHeight;
+    const maxX=Math.max(pad, vw - w - pad);
+    const maxY=Math.max(pad, vh - h - pad);
     noBtn.style.left=(pad+Math.random()*Math.max(0,maxX-pad))+'px';
     noBtn.style.top =(pad+Math.random()*Math.max(0,maxY-pad))+'px';
     noBtn.textContent=noLines[Math.min(dodges,noLines.length-1)];
